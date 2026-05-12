@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
+<meta name="theme-color" content="#0f172a"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="WADO PRO"/>
+<link rel="manifest" href="manifest.json"/>
+<title>WADO SYSTEM PRO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --card2: #162032;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --green: #22c55e;
+    --red: #ef4444;
+    --blue: #3b82f6;
+    --orange: #f97316;
+    --yellow: #fbbf24;
+    --border: #334155;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { background: var(--bg); color: var(--text); font-family: 'Rajdhani', sans-serif; font-size: 16px; min-height: 100vh; overflow-x: hidden; }
+  body::before { content: ''; position: fixed; inset: 0; background: radial-gradient(ellipse at 20% 0%, #1e3a5f33 0%, transparent 60%), radial-gradient(ellipse at 80% 100%, #f9731622 0%, transparent 60%); pointer-events: none; z-index: 0; }
+
+  /* HEADER */
+  .header { position: sticky; top: 0; z-index: 100; background: #0f172aee; backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 10px 16px; display: flex; align-items: center; gap: 12px; }
+  .header-title { font-size: 20px; font-weight: 700; letter-spacing: 2px; color: var(--orange); text-shadow: 0 0 20px #f9731655; }
+  .header-back { background: none; border: 1px solid var(--border); color: var(--text); padding: 6px 12px; border-radius: 6px; cursor: pointer; font-family: 'Rajdhani', sans-serif; font-size: 14px; font-weight: 600; }
+  .header-back:active { background: var(--border); }
+
+  /* PAGES */
+  .page { display: none; padding: 16px; position: relative; z-index: 1; }
+  .page.active { display: block; animation: fadeIn 0.2s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* MENU */
+  .menu-logo { text-align: center; padding: 30px 0 20px; }
+  .menu-logo h1 { font-size: 32px; font-weight: 700; letter-spacing: 4px; color: var(--orange); text-shadow: 0 0 30px #f9731666; }
+  .menu-logo p { color: var(--muted); font-size: 13px; letter-spacing: 2px; margin-top: 4px; font-family: 'Share Tech Mono', monospace; }
+  .menu-grid { display: flex; flex-direction: column; gap: 10px; }
+  .menu-btn { width: 100%; padding: 18px; border: none; border-radius: 10px; font-family: 'Rajdhani', sans-serif; font-size: 17px; font-weight: 700; letter-spacing: 2px; cursor: pointer; transition: all 0.15s; display: flex; align-items: center; gap: 12px; }
+  .menu-btn:active { transform: scale(0.97); filter: brightness(0.85); }
+  .menu-btn .icon { font-size: 22px; }
+  .menu-btn.blue { background: var(--blue); color: white; }
+  .menu-btn.orange { background: var(--orange); color: white; }
+  .menu-btn.green { background: var(--green); color: white; }
+  .menu-btn.yellow { background: var(--yellow); color: #1e293b; }
+  .menu-btn.red { background: var(--red); color: white; }
+
+  /* CARDS */
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+  .card-title { font-size: 13px; letter-spacing: 2px; color: var(--muted); font-family: 'Share Tech Mono', monospace; margin-bottom: 8px; }
+
+  /* INPUTS */
+  textarea, input[type=text], input[type=number] {
+    width: 100%; background: #0f172a; border: 1px solid var(--border); color: var(--text);
+    border-radius: 8px; padding: 10px 12px; font-family: 'Share Tech Mono', monospace; font-size: 13px;
+    resize: vertical; outline: none; transition: border-color 0.2s;
+  }
+  textarea:focus, input:focus { border-color: var(--blue); }
+  textarea { height: 120px; }
+  label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; letter-spacing: 1px; }
+
+  /* BUTTONS */
+  .btn { border: none; border-radius: 8px; padding: 12px 16px; font-family: 'Rajdhani', sans-serif; font-size: 15px; font-weight: 700; letter-spacing: 1px; cursor: pointer; transition: all 0.15s; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .btn:active { transform: scale(0.96); }
+  .btn-blue { background: var(--blue); color: white; }
+  .btn-green { background: var(--green); color: white; }
+  .btn-orange { background: var(--orange); color: white; }
+  .btn-red { background: var(--red); color: white; }
+  .btn-gray { background: #334155; color: var(--text); }
+  .btn-full { width: 100%; }
+  .btn-sm { padding: 8px 12px; font-size: 13px; }
+  .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  .btn-grid .btn { width: 100%; }
+
+  /* TABLE */
+  .table-wrap { overflow-x: auto; border-radius: 8px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; font-family: 'Share Tech Mono', monospace; }
+  thead { background: #0f172a; }
+  th { padding: 8px 6px; text-align: center; color: var(--muted); letter-spacing: 1px; font-size: 11px; border-bottom: 1px solid var(--border); }
+  td { padding: 7px 6px; text-align: center; border-bottom: 1px solid #1e293b; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #1e293b88; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; }
+  .badge-top { background: #fbbf2433; color: var(--yellow); border: 1px solid #fbbf2455; }
+  .badge-ok { background: #22c55e22; color: var(--green); border: 1px solid #22c55e44; }
+
+  /* SCORE BAR */
+  .score-cell { color: var(--orange); font-weight: 700; }
+
+  /* MEMORY / STATS */
+  .entry { background: var(--card2); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; overflow: hidden; }
+  .entry-header { padding: 10px 14px; background: #0f172a; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+  .entry-date { font-family: 'Share Tech Mono', monospace; font-size: 12px; color: var(--muted); }
+  .entry-nom { font-size: 15px; font-weight: 700; color: var(--orange); }
+  .entry-body { padding: 12px 14px; }
+  .selection-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+  .chip { background: var(--blue); color: white; border-radius: 4px; padding: 3px 10px; font-size: 13px; font-weight: 700; font-family: 'Share Tech Mono', monospace; }
+  .chip-win { background: var(--green); }
+  .chip-arr { background: #334155; }
+  .result-line { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .result-win { color: var(--green); font-weight: 700; }
+  .result-lost { color: var(--red); }
+  .result-none { color: var(--yellow); }
+
+  /* STAT CARDS */
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .stat-box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; text-align: center; }
+  .stat-num { font-size: 32px; font-weight: 700; color: var(--orange); }
+  .stat-label { font-size: 12px; color: var(--muted); letter-spacing: 1px; margin-top: 4px; }
+  .progress-bar { background: var(--border); border-radius: 10px; height: 8px; margin: 8px 0; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 10px; background: linear-gradient(90deg, var(--blue), var(--orange)); transition: width 0.6s ease; }
+
+  /* INFO BAR */
+  .info-bar { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-family: 'Share Tech Mono', monospace; font-size: 12px; color: var(--orange); margin-bottom: 10px; min-height: 32px; }
+
+  /* TOAST */
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 12px 24px; border-radius: 10px; font-weight: 600; z-index: 9999; opacity: 0; transition: opacity 0.3s; pointer-events: none; white-space: nowrap; box-shadow: 0 8px 32px #00000066; }
+  .toast.show { opacity: 1; }
+
+  /* EMPTY */
+  .empty { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 14px; }
+  .empty .big { font-size: 40px; margin-bottom: 12px; }
+
+  /* INSTALL BANNER */
+  .install-banner { background: linear-gradient(135deg, #1e3a5f, #1e293b); border: 1px solid var(--blue); border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; }
+  .install-banner .ib-text { flex: 1; font-size: 13px; color: var(--text); }
+  .install-banner .ib-title { font-weight: 700; color: var(--blue); margin-bottom: 2px; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header" id="header" style="display:none;">
+  <button class="header-back" id="btnBack">← Retour</button>
+  <span class="header-title" id="headerTitle">WADO PRO</span>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- PAGE: MENU -->
+<div class="page active" id="page-menu">
+  <div class="menu-logo">
+    <h1>🐎 WADO</h1>
+    <p>SYSTEM PRO v2.0</p>
+  </div>
+  <div id="installBanner" style="display:none;" class="install-banner">
+    <span style="font-size:24px">📲</span>
+    <div class="ib-text">
+      <div class="ib-title">Installer l'app</div>
+      Ajouter à l'écran d'accueil pour utiliser hors ligne
+    </div>
+    <button class="btn btn-blue btn-sm" id="btnInstall">Installer</button>
+  </div>
+  <div class="menu-grid">
+    <button class="menu-btn blue" onclick="showPage('analyse')"><span class="icon">🔍</span> ANALYSER UNE COURSE</button>
+    <button class="menu-btn orange" onclick="showPage('resultat')"><span class="icon">🏁</span> ENREGISTRER RÉSULTAT</button>
+    <button class="menu-btn green" onclick="showPage('memoire')"><span class="icon">🧠</span> MÉMOIRE</button>
+    <button class="menu-btn yellow" onclick="showPage('stats')"><span class="icon">📊</span> STATISTIQUES</button>
+  </div>
+</div>
+
+<!-- PAGE: ANALYSE -->
+<div class="page" id="page-analyse">
+  <div class="card">
+    <div class="card-title">DONNÉES DE LA COURSE</div>
+    <textarea id="inputData" placeholder="Coller les données de la course ici...&#10;&#10;Ex:&#10;Prix du Louvre - 2400m - 15 000€&#10;1&#10;CHEVAL NOM&#10;P.P. Ploquin&#10;1a 2a 3a&#10;4.5&#10;2&#10;..."></textarea>
+  </div>
+  <div class="card">
+    <div class="card-title">CONFIGURATION</div>
+    <label>Cote Maximum</label>
+    <input type="number" id="coteMax" value="15" step="0.5" min="1" max="100"/>
+  </div>
+  <div class="btn-grid">
+    <button class="btn btn-orange" onclick="runFilter()">⚡ FILTRER</button>
+    <button class="btn btn-gray" onclick="clearInput()">🗑 EFFACER</button>
+  </div>
+  <div class="info-bar" id="infoBar">En attente de données...</div>
+  <div class="table-wrap" id="tableWrap" style="display:none;">
+    <table id="resultTable">
+      <thead>
+        <tr><th>N°</th><th>CHEVAL</th><th>JOCKEY</th><th>PERF</th><th>COTE</th><th>STATUT</th><th>SCORE</th></tr>
+      </thead>
+      <tbody id="resultBody"></tbody>
+    </table>
+  </div>
+  <div style="margin-top:12px;" id="saveBtn" style="display:none;">
+    <button class="btn btn-green btn-full" onclick="saveFilter()">💾 SAUVEGARDER SÉLECTION (7 CH)</button>
+  </div>
+</div>
+
+<!-- PAGE: RESULTAT -->
+<div class="page" id="page-resultat">
+  <div class="card">
+    <div class="card-title">ENREGISTRER UN RÉSULTAT</div>
+    <label>Nom de la course</label>
+    <input type="text" id="rCourse" placeholder="Ex: Prix du Louvre"/>
+    <br/><br/>
+    <label>Arrivée (ex: 2-3-10-1-4)</label>
+    <input type="text" id="rArrivee" placeholder="Ex: 2-3-10-1-4"/>
+  </div>
+  <button class="btn btn-green btn-full" onclick="saveResult()">✅ VALIDER</button>
+</div>
+
+<!-- PAGE: MÉMOIRE -->
+<div class="page" id="page-memoire">
+  <div id="memoireContent"></div>
+</div>
+
+<!-- PAGE: STATS -->
+<div class="page" id="page-stats">
+  <div id="statsContent"></div>
+</div>
+
+<script>
+// ===== DATA =====
+const TOP_JOCKEYS = ["P.P. Ploquin","F. Nivard","M. Abrivard","E. Raffin","D. Bonne","J.M. Bazire","B. Robin","J.F. Lefebvre","A. Barrier","R. Bigeon"];
+
+function loadBrain() {
+  try { return JSON.parse(localStorage.getItem('wado_brain') || '[]'); } catch { return []; }
+}
+function saveBrain(data) {
+  localStorage.setItem('wado_brain', JSON.stringify(data));
+}
+
+// ===== NAVIGATION =====
+let currentPage = 'menu';
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  currentPage = name;
+  const header = document.getElementById('header');
+  const titles = { analyse:'🔍 ANALYSER', resultat:'🏁 RÉSULTAT', memoire:'🧠 MÉMOIRE', stats:'📊 STATS' };
+  if (name === 'menu') { header.style.display = 'none'; }
+  else {
+    header.style.display = 'flex';
+    document.getElementById('headerTitle').textContent = titles[name] || 'WADO PRO';
+  }
+  if (name === 'memoire') renderMemoire();
+  if (name === 'stats') renderStats();
+  if (name === 'resultat') prefillResult();
+  window.scrollTo(0, 0);
+}
+document.getElementById('btnBack').onclick = () => showPage('menu');
+
+// ===== PARSE =====
+function parseSmart(raw) {
+  const lines = raw.split('\n').map(l => l.trim()).filter(l => l);
+  let info = { nom: 'Inconnu', dist: '---', prix: '---' };
+  let results = [];
+  if (!lines.length) return { info, results };
+
+  const first = lines[0];
+  const nomM = first.match(/Prix\s+[A-Za-zÀ-ÿ\s\-]+/);
+  if (nomM) info.nom = nomM[0].trim();
+  const distM = first.match(/(\d{4}\s?m)/);
+  if (distM) info.dist = distM[0];
+  const prixM = first.match(/(\d[\d\s]*€)/);
+  if (prixM) info.prix = prixM[0];
+
+  let i = 1;
+  while (i < lines.length) {
+    const line = lines[i];
+    if (/^\d{1,2}$/.test(line) && parseInt(line) >= 1 && parseInt(line) <= 22) {
+      const num = line;
+      const cheval = i+1 < lines.length ? lines[i+1].split('[')[0].trim() : 'Inconnu';
+      const jockey = i+2 < lines.length ? lines[i+2].split('[')[0].trim() : 'Inconnu';
+      const perf = i+3 < lines.length ? lines[i+3] : '0a';
+      let cote = 0;
+      if (i+4 < lines.length) {
+        try { cote = parseFloat(lines[i+4].replace(',', '.')); } catch {}
+      }
+      const statut = cote < 6 ? 'TOP' : cote < 12 ? 'OK' : 'LONG';
+      results.push({ n: parseInt(num), cheval, jockey, perf, cote: isNaN(cote) ? 0 : cote, statut });
+      i += 5;
+    } else { i++; }
+  }
+  return { info, results };
+}
+
+function calcScore(h) {
+  let score = 10 - h.cote;
+  if (h.statut === 'TOP') score += 3;
+  else if (h.statut === 'OK') score += 1;
+  const perfs = (h.perf.match(/\d+a|\d+m|Da|0a/g) || []);
+  if (perfs.length) {
+    const wins = perfs.filter(p => p === '1a').length;
+    const podiums = perfs.filter(p => ['1a','2a','3a'].includes(p)).length;
+    score += (wins / perfs.length) * 5;
+    score += (podiums / perfs.length) * 3;
+    const avg = perfs.reduce((s, p) => {
+      return s + (['1a','2a','3a','4a','5a'].includes(p) ? parseInt(p) : p === 'Da' || p === '0a' ? 10 : 6);
+    }, 0) / perfs.length;
+    score -= avg * 0.5;
+    if (h.cote > 10 && perfs.slice(-2).every(p => ['1a','2a','3a'].includes(p))) score += 5;
+    if (h.cote < 4 && perfs.slice(-3).filter(p => ['Da','0a'].includes(p)).length >= 2) score -= 5;
+  }
+  if (TOP_JOCKEYS.includes(h.jockey)) score += 2;
+  return Math.round(score * 100) / 100;
+}
+
+// ===== FILTER PAGE =====
+let currentData = [];
+let currentInfo = {};
+
+function runFilter() {
+  const raw = document.getElementById('inputData').value;
+  if (!raw.trim()) { showToast('⚠️ Collez des données d\'abord'); return; }
+  const { info, results } = parseSmart(raw);
+  currentInfo = info;
+  const lim = parseFloat(document.getElementById('coteMax').value) || 15;
+  results.forEach(h => h.score = calcScore(h));
+  results.sort((a, b) => a.n - b.n);
+  currentData = results.filter(h => h.cote <= lim && h.cote > 0);
+
+  document.getElementById('infoBar').textContent = `📍 ${info.nom} | 📏 ${info.dist} | 💰 ${info.prix} | ${currentData.length} chevaux`;
+
+  const tbody = document.getElementById('resultBody');
+  tbody.innerHTML = '';
+  currentData.sort((a,b) => b.score - a.score).forEach(h => {
+    const badge = h.statut === 'TOP'
+      ? `<span class="badge badge-top">TOP</span>`
+      : h.statut === 'OK'
+      ? `<span class="badge badge-ok">OK</span>`
+      : `<span style="color:var(--muted);font-size:11px;">LONG</span>`;
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td style="color:var(--yellow);font-weight:700;">${h.n}</td>
+      <td style="text-align:left;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${h.cheval.substring(0,14)}</td>
+      <td style="max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;">${h.jockey.substring(0,10)}</td>
+      <td style="font-size:11px;color:var(--muted);">${h.perf.substring(0,8)}</td>
+      <td style="color:${h.cote < 6 ? 'var(--green)' : h.cote < 12 ? 'var(--yellow)' : 'var(--red)'};">${h.cote}</td>
+      <td>${badge}</td>
+      <td class="score-cell">${h.score}</td>`;
+    tbody.appendChild(row);
+  });
+
+  document.getElementById('tableWrap').style.display = currentData.length ? 'block' : 'none';
+  document.getElementById('saveBtn').style.display = currentData.length ? 'block' : 'none';
+  if (!currentData.length) showToast('Aucun cheval dans la cote limite');
+}
+
+function clearInput() {
+  document.getElementById('inputData').value = '';
+  document.getElementById('infoBar').textContent = 'En attente de données...';
+  document.getElementById('tableWrap').style.display = 'none';
+  document.getElementById('saveBtn').style.display = 'none';
+  currentData = [];
+}
+
+function saveFilter() {
+  if (!currentData.length) return;
+  const sorted = [...currentData].sort((a, b) => b.score - a.score);
+  const selection = sorted.slice(0, 7).map(h => String(h.n));
+  const brain = loadBrain();
+  brain.push({
+    date: new Date().toLocaleString('fr-FR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }),
+    type: 'ANALYSE', info: currentInfo, selection
+  });
+  saveBrain(brain);
+  showToast(`✅ ${selection.length} chevaux sauvegardés : ${selection.join(' - ')}`);
+}
+
+// ===== RESULT PAGE =====
+function prefillResult() {
+  const brain = loadBrain();
+  const last = [...brain].reverse().find(e => e.type === 'ANALYSE');
+  if (last) document.getElementById('rCourse').value = last.info?.nom || '';
+}
+
+function saveResult() {
+  const h = document.getElementById('rCourse').value.trim();
+  const a = document.getElementById('rArrivee').value.trim();
+  if (!h || !a) { showToast('⚠️ Remplissez tous les champs'); return; }
+  const brain = loadBrain();
+  brain.push({ date: new Date().toLocaleString('fr-FR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }), type: 'RESULTAT', hippodrome: h, arrivee: a });
+  saveBrain(brain);
+  showToast('✅ Résultat enregistré !');
+  document.getElementById('rCourse').value = '';
+  document.getElementById('rArrivee').value = '';
+  setTimeout(() => showPage('menu'), 800);
+}
+
+// ===== MEMOIRE =====
+function renderMemoire() {
+  const brain = loadBrain();
+  const container = document.getElementById('memoireContent');
+  const analyses = brain.filter(e => e.type === 'ANALYSE').reverse();
+  if (!analyses.length) {
+    container.innerHTML = '<div class="empty"><div class="big">🧠</div>Aucune analyse sauvegardée</div>';
+    return;
+  }
+  container.innerHTML = analyses.map(f => {
+    const inf = f.info || {};
+    const res = brain.find(r => r.type === 'RESULTAT' && r.hippodrome === inf.nom);
+    let resultHtml = '<div class="result-none">⏳ Résultat non enregistré</div>';
+    if (res) {
+      const arr = res.arrivee.replace(/-/g, ' ').split(' ').filter(Boolean);
+      const sel = f.selection || [];
+      const wins = sel.filter(n => arr.includes(n));
+      const arrChips = arr.slice(0,5).map(n => `<span class="chip chip-arr">${n}</span>`).join('');
+      resultHtml = `
+        <div class="result-line">🏁 Arrivée: <div class="selection-chips" style="margin-top:4px;">${arrChips}</div></div>
+        <div class="${wins.length ? 'result-win' : 'result-lost'}" style="margin-top:6px;">
+          ${wins.length ? `✅ ${wins.length} gagnant(s): ${wins.join(', ')}` : '❌ Aucun cheval placé'}
+        </div>`;
+    }
+    const selChips = (f.selection || []).map(n => `<span class="chip">${n}</span>`).join('');
+    return `
+      <div class="entry">
+        <div class="entry-header">
+          <div class="entry-nom">${inf.nom || '???'}</div>
+          <div class="entry-date">${f.date || ''}</div>
+        </div>
+        <div class="entry-body">
+          <div class="card-title" style="margin-bottom:6px;">SÉLECTION</div>
+          <div class="selection-chips">${selChips}</div>
+          ${resultHtml}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ===== STATS =====
+function renderStats() {
+  const brain = loadBrain();
+  const analyses = brain.filter(e => e.type === 'ANALYSE');
+  let total = analyses.length, success = 0, totalWins = 0;
+  analyses.forEach(f => {
+    const res = brain.find(r => r.type === 'RESULTAT' && r.hippodrome === f.info?.nom);
+    if (res) {
+      const arr = res.arrivee.replace(/-/g, ' ').split(' ').filter(Boolean);
+      const wins = (f.selection || []).filter(n => arr.includes(n));
+      if (wins.length) { success++; totalWins += wins.length; }
+    }
+  });
+  const rate = total > 0 ? Math.round(success / total * 100) : 0;
+  const avgWins = success > 0 ? (totalWins / success).toFixed(1) : 0;
+  document.getElementById('statsContent').innerHTML = `
+    <div class="stat-grid">
+      <div class="stat-box"><div class="stat-num">${total}</div><div class="stat-label">ANALYSES</div></div>
+      <div class="stat-box"><div class="stat-num" style="color:var(--green);">${success}</div><div class="stat-label">SUCCÈS</div></div>
+      <div class="stat-box"><div class="stat-num" style="color:var(--yellow);">${rate}%</div><div class="stat-label">TAUX RÉUSSITE</div></div>
+      <div class="stat-box"><div class="stat-num" style="color:var(--blue);">${avgWins}</div><div class="stat-label">MOY. GAGNANTS</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">TAUX DE RÉUSSITE</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${rate}%;"></div></div>
+      <div style="font-size:13px;color:var(--muted);margin-top:4px;">${rate}% — ${success} courses sur ${total}</div>
+    </div>
+    <div class="card">
+      <div class="card-title">TOP JOCKEYS SUIVIS</div>
+      ${TOP_JOCKEYS.map(j => `<div style="padding:6px 0;border-bottom:1px solid var(--border);font-size:14px;">🏇 ${j}</div>`).join('')}
+    </div>`;
+}
+
+// ===== TOAST =====
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ===== PWA INSTALL =====
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('installBanner').style.display = 'flex';
+});
+document.getElementById('btnInstall').onclick = async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  if (outcome === 'accepted') {
+    document.getElementById('installBanner').style.display = 'none';
+    showToast('✅ App installée !');
+  }
+  deferredPrompt = null;
+};
+window.addEventListener('appinstalled', () => {
+  document.getElementById('installBanner').style.display = 'none';
+});
+
+// ===== SERVICE WORKER =====
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
